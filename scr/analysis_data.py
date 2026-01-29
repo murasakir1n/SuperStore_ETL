@@ -1,21 +1,13 @@
 import pandas as pd
-from scr.extract import engine
+from dotenv import load_dotenv
+import os
+from sqlalchemy import create_engine
 
-# three_best_sellers = """
-# with ranked as (
-# 	select *,
-# 		row_number() over(
-# 			partition by category
-# 		order by sales desc
-# 	) as rn
-# 	from orders
-# )
-# select *
-# from ranked
-# where rn <= 3;
-# """
-#
-# best_sellers_df = pd.read_sql(three_best_sellers, engine)
+load_dotenv()
+
+db = os.getenv('DB_CONN')
+engine = create_engine(db)
+
 
 def three_best_seller(engine):
     three_best_sellers = """

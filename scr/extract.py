@@ -3,6 +3,9 @@ from sqlalchemy import text, create_engine
 import psycopg2
 from dotenv import load_dotenv
 import os
+from pathlib import Path
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 try:
 
@@ -11,7 +14,7 @@ try:
 
     load_dotenv()
     db = os.getenv('DB_CONN')
-    engine = create_engine(db + '?client_encoding=utf8')
+    engine = create_engine(db)
 
 
 

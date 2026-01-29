@@ -81,4 +81,7 @@ select ship_mode, count(ship_mode) from orders
 group by ship_mode
 order by count(ship_mode) desc
 
+SHOW server_encoding
+
+
 
