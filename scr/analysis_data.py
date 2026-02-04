@@ -3,6 +3,10 @@ from dotenv import load_dotenv
 import os
 from sqlalchemy import create_engine
 
+from logging_config import logger_setup
+
+logger = logger_setup(__name__)
+
 load_dotenv()
 
 db = os.getenv('DB_CONN')
@@ -10,6 +14,9 @@ engine = create_engine(db)
 
 
 def three_best_seller(engine):
+
+    logger.info('Fetching Top 3 best sellers by category')
+
     three_best_sellers = """
     with ranked as (
     	select *, 
@@ -23,10 +30,17 @@ def three_best_seller(engine):
     from ranked 
     where rn <= 3;
     """
+    try:
+        return pd.read_sql(three_best_sellers, engine)
+        logger.info('Top 3 best sellers by category data was succesfully loaded')
+    except Exception as e:
+        logger.error('Failed to fetch Top 3 best sellers by category data', exc_info=True)
+        raise
 
-    return pd.read_sql(three_best_sellers, engine)
 
 def get_five_states_sales(engine):
+
+    logger.info('Fetching Top States by sales data')
 
     five_states_sales = """
         select state, round(sum(sales)::numeric, 2) as total_sales from orders
@@ -35,20 +49,33 @@ def get_five_states_sales(engine):
         limit 5;
     """
 
-    # five_states_sales_df = pd.read_sql(five_states_sales, engine)
-    return pd.read_sql(five_states_sales, engine)
+    try:
+        return pd.read_sql(five_states_sales, engine)
+        logger.info('Top States by sales data was succesfully loaded')
+    except Exception as e:
+        logger.error('Failed to fetch Top 3 best sellers by category data', exc_info=True)
+        raise
+
 
 def get_categories_profit(engine):
+
+    logger.info('Fetching Top categories with most sales')
 
     categories_profit = """
         select category, round(sum(sales)::numeric, 2) as sales from orders
         group by category
         order by sales desc;
     """
-    # categories_profit_df = pd.read_sql(categories_profit, engine)
-    return pd.read_sql(categories_profit, engine)
+    try:
+        return pd.read_sql(categories_profit, engine)
+        logger.info('Top categories by sales data was succuesfully loaded')
+    except Exception as e:
+        logger.error('Failed to fetch Top categories with most sales', exc_info=True)
+        raise
 
 def get_most_profitable_subcategories(engine):
+
+    logger.info('Fetching Top sub categories by sales')
 
     most_profitable_subcategories = """
     with sub_sales as (
@@ -81,21 +108,17 @@ def get_most_profitable_subcategories(engine):
     order by category, sub_category, total_sales desc
     """
 
-    # most_profitable_subcategories_df = pd.read_sql(most_profitable_subcategories, engine)
-    return pd.read_sql(most_profitable_subcategories, engine)
+    try:
+        return pd.read_sql(most_profitable_subcategories, engine)
+        logger.info('Top sub categories by sales data was succesfully loaded')
+    except Exception as e:
+        logger.error('Failed to fetch Top sub categories by sales data', exc_info=True)
+        raise
 
-def get_average_ship_time(engine):
-
-    average_ship_time = """
-        select avg((ship_date)::date - (order_date)::date) as average_ship_time
-        from orders
-    """
-
-
-    # average_ship_time_df = pd.read_sql(average_ship_time, engine)
-    return pd.read_sql(average_ship_time, engine)
 
 def get_ten_cities_most_orders(engine):
+
+    logger.info('Fetching Top cities by count of orders')
 
     ten_cities_most_orders = """
         select city, count(city) from orders 
@@ -104,10 +127,17 @@ def get_ten_cities_most_orders(engine):
         limit 10
     """
 
-    # ten_cities_most_orders_df = pd.read_sql(ten_cities_most_orders, engine)
-    return pd.read_sql(ten_cities_most_orders, engine)
+    try:
+        return pd.read_sql(ten_cities_most_orders, engine)
+        logger.info('Top cities by count of orders data was succesfully loaded')
+    except Exception as e:
+        logger.error('Failed to fetch Top cities by count of orders', exc_info=True)
+        raise
+
 
 def get_most_popular_ship_mode(engine):
+
+    logger.info('Fetching Most popular shipping mode')
 
     most_popular_ship_mode = """
         select ship_mode, count(ship_mode) from orders
@@ -115,7 +145,10 @@ def get_most_popular_ship_mode(engine):
         order by count(ship_mode) desc
     """
 
-    # most_popular_ship_mode_df = pd.read_sql(most_popular_ship_mode, engine)
-    return pd.read_sql(most_popular_ship_mode, engine)
-
+    try:
+        return pd.read_sql(most_popular_ship_mode, engine)
+        logger.info('Most popular shipping mode data was succesfully loaded')
+    except Exception as e:
+        logger.error('Failed to fetch Most popular shipping mode', exc_info=True)
+        raise
 

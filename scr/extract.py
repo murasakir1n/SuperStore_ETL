@@ -3,9 +3,10 @@ from sqlalchemy import text, create_engine
 import psycopg2
 from dotenv import load_dotenv
 import os
-from pathlib import Path
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from logging_config import logger_setup
+
+logger = logger_setup(__name__)
 
 try:
 
@@ -15,16 +16,17 @@ try:
     load_dotenv()
     db = os.getenv('DB_CONN')
     engine = create_engine(db)
+    with engine.connect() as conn:
+        print('Connect')
 
 
 
     df = pd.read_csv(data,
-                     keep_default_na=False,
-                     encoding='utf-8',
+                     encoding='cp1252',
                      on_bad_lines = 'skip',
                      encoding_errors='replace')
 
-    print(f'Readed {len(df)} lines and {len(df.columns)} columns')
+    logger.info(f'Readed {len(df)} lines and {len(df.columns)} columns')
 
     df.columns = df.columns.str.replace(' ', '_').str.lower()
     df.columns = df.columns.str.replace('-', '_').str.lower()
@@ -36,10 +38,10 @@ try:
               method='multi',
               chunksize=10000)
 
-    print(f'Table {table_name} was created and data was extracted')
+    logger.info(f'Table {table_name} was created and data was extracted')
 
 except Exception as e:
-    print(f'Table was not created and data not extracted \n Error: {e}')
+    logger.error(f'Table was not created and data not extracted', exc_info=True)
 
 
 
